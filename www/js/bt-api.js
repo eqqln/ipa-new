@@ -493,8 +493,20 @@
   }
   function mgrDiagnose(B) {
     var mgr = getManager(B);
-    return mgr.diagnose().then(function (d) { return { ok: d.ok, msg: '诊断完成', data: d }; })
-      .catch(function (e) { return { ok: false, msg: e.message }; });
+    // 原生 HTTP 桥状态：决定能否绕过 WKWebView 的 CORS 直连任意面板
+    var C = global.Capacitor;
+    var hasNative = !!(Core.capHttp && Core.capHttp());
+    var platform = (C && C.getPlatform) ? C.getPlatform() : 'web';
+    var bridge = {
+      capacitor: !!C,
+      platform: platform,
+      nativeHttp: hasNative,
+      hint: hasNative ? '原生通道正常（无 CORS）' : '未走原生通道，WebView fetch 会被 CORS 拦截'
+    };
+    return mgr.diagnose().then(function (d) {
+      if (d && typeof d === 'object') d.bridge = bridge;
+      return { ok: d.ok, msg: '诊断完成', data: d, bridge: bridge };
+    }).catch(function (e) { return { ok: false, msg: e.message, bridge: bridge }; });
   }
 
   function sslConfigure(B) {

@@ -367,6 +367,7 @@
     loadConfig: loadConfig, saveConfig: saveConfig, defaultConfig: defaultConfig,
     activeProfile: activeProfile, normalizeBaseUrl: normalizeBaseUrl,
     httpRequest: httpRequest, httpPost: httpPost, httpGet: httpGet,
+    capHttp: capHttp,
     BtClient: BtClient, BtError: BtError
   };
 })(window);
