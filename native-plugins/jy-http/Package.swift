@@ -8,7 +8,7 @@ let package = Package(
         .library(name: "JyHttpPlugin", targets: ["JyHttpPlugin"])
     ],
     dependencies: [
-        .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", exact: "9.0.0")
+        .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", exact: "8.6.3")
     ],
     targets: [
         .target(
