@@ -26,30 +26,25 @@ jobs:
           node-version: 22
 
       - name: 安装依赖
-        working-directory: ios-app
         run: |
           # 旧 lock 把 resolved 写死成国内镜像，海外 runner 拉不到；删掉后用官方源重建
           rm -f package-lock.json
           npm install --install-links --no-audit --no-fund --registry=https://registry.npmjs.org/
 
       - name: 校验自研 HTTP 插件就位
-        working-directory: ios-app
         run: |
           ls -la node_modules/@jy/http-plugin/Package.swift
           ls -la node_modules/@jy/http-plugin/Sources/JyHttpPlugin/JyHttpPlugin.swift
 
       - name: 同步 web 资源与 Capacitor 插件到 iOS 工程
-        working-directory: ios-app
         run: npx cap sync ios
 
       - name: 校验 scheme 与 SPM 依赖
-        working-directory: ios-app
         run: |
           xcodebuild -list -project ios/App/App.xcodeproj | sed -n '1,40p'
           xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App -configuration Release
 
       - name: 归档未签名 App
-        working-directory: ios-app
         run: |
           set -euo pipefail
           xcodebuild \
