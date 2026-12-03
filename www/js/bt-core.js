@@ -278,6 +278,8 @@
     this.ts_mode = 's';
     this.auth_fail_count = 0;
     this.verify_ssl = true; // WKWebView 走系统 TLS
+    this._baseReady = null;   // 安全入口候选地址探测（懒执行，缓存 Promise）
+    this._baseNote = '';      // 探测结论，诊断时上报
   }
   BtClient.prototype._buildParams = function (action, extra, ts) {
     if (ts == null) ts = this.ts_mode === 'ms' ? Date.now() : Math.floor(Date.now() / 1000);
@@ -290,7 +292,59 @@
   function isAuthErrMsg(text) {
     return /密钥|签名|令牌|认证|鉴权|授权失败|token|signature|unauthorized|api key|secret/i.test(text);
   }
+  /* 探测某个 base 是否为可用 API 根：能拿到 JSON（含 status 字段）即视为连通。
+     宝塔 API 挂在端口根，安全入口 HTML 没有 status 字段 → 判失败。 */
+  BtClient.prototype._probeBase = function (base) {
+    var form = this._buildParams('GetSystemTotal', {});
+    var body = [];
+    for (var k in form) body.push(encodeURIComponent(k) + '=' + encodeURIComponent(form[k]));
+    var headers = {
+      'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 BtSslRenew/' + VERSION,
+      'Accept': 'application/json, text/plain, */*',
+      'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+    };
+    if (this.cookie) headers['Cookie'] = this.cookie;
+    var probeUrl = base + '/system';
+    return httpPost(probeUrl, headers, body.join('&')).then(function (resp) {
+      if (resp.status < 200 || resp.status >= 400) return false;
+      return resp.text();
+    }).then(function (text) {
+      if (typeof text !== 'string') return false;
+      try {
+        var d = JSON.parse(text);
+        return !!(d && (d.status !== undefined || d.msg !== undefined));
+      } catch (e) { return false; }
+    }).catch(function () { return false; });
+  };
+  /* 懒探测：base 带安全入口段时，优先剥离成 http(s)://host:port 根地址。
+     与 Python 原版 _discover_base 一致：根地址通就用根地址，否则退回带入口的。 */
+  BtClient.prototype._ensureBase = function () {
+    var self = this;
+    if (this._baseReady) return this._baseReady;
+    var m = /^(https?:\/\/[^/]+)(\/.*)?$/.exec(this.base);
+    var root = m ? m[1] : this.base;
+    var hasPath = !!(m && m[2] && m[2].replace(/\/+$/, ''));
+    if (!hasPath) {
+      this._baseNote = '地址为根地址，无需探测';
+      this._baseReady = Promise.resolve(this.base);
+      return this._baseReady;
+    }
+    var original = this.base;
+    this._baseReady = self._probeBase(root).then(function (ok) {
+      if (ok) { self.base = root; self._baseNote = '已自动剥离安全入口段，改用根地址'; return root; }
+      self._baseNote = '根地址探测未通过，保留原安全入口地址';
+      return original;
+    }).catch(function () {
+      self._baseNote = '探测异常，保留原安全入口地址';
+      return original;
+    });
+    return this._baseReady;
+  };
   BtClient.prototype.post = function (module, action, extra, opts) {
+    var self = this;
+    return this._ensureBase().then(function () { return self._post(module, action, extra, opts); });
+  };
+  BtClient.prototype._post = function (module, action, extra, opts) {
     var self = this;
     opts = opts || {};
     var route = String(module || '').trim().replace(/^\/+|\/+$/g, '');

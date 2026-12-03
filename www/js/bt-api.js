@@ -505,7 +505,12 @@
     };
     return mgr.diagnose().then(function (d) {
       if (d && typeof d === 'object') d.bridge = bridge;
-      return { ok: d.ok, msg: '诊断完成', data: d, bridge: bridge };
+      var baseInfo = {
+        input: (B && B.url) || '',
+        effective: mgr.client.base,
+        note: mgr.client._baseNote || ''
+      };
+      return { ok: d.ok, msg: '诊断完成', data: d, bridge: bridge, base: baseInfo };
     }).catch(function (e) { return { ok: false, msg: e.message, bridge: bridge }; });
   }
 
