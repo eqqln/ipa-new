@@ -5,7 +5,14 @@ import Capacitor
 /// 用 URLSession 直连任意宝塔面板，绕过 WKWebView 的 CORS 限制。
 /// 支持自签名 HTTPS 证书（宝塔面板默认自签），支持 GET/POST/HEAD/PUT/DELETE。
 @objc(JyHttpPlugin)
-public class JyHttpPlugin: CAPPlugin {
+public class JyHttpPlugin: CAPPlugin, CAPBridgedPlugin {
+    // Capacitor 8 要求插件遵循 CAPBridgedPlugin 并被 capacitor.config 的 packageClassList 声明，
+    // 否则 JS 侧 registerPlugin('JyHttp') 会报 "plugin is not implemented on ios"。
+    public let identifier = "JyHttpPlugin"
+    public let jsName = "JyHttp"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "request", returnType: CAPPluginReturnPromise)
+    ]
 
     /// JS 调用：Capacitor.Plugins.JyHttp.request({method,url,headers,data,responseType,timeout,redirect})
     @objc public func request(_ call: CAPPluginCall) {

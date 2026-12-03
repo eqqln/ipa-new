@@ -597,6 +597,28 @@ td:first-child{ font-weight:600!important; font-size:12.5px!important; }
 }
 /* 弹窗：动作面板 */
 .modal-card, .askwin, #askWin, .dlg{ border-radius:14px!important; max-width:94vw!important; }
+
+/* ===== 首页连接区：移动端绝不横向溢出 =====
+   根因：桌面固定宽度 w-url:320px / w-key:330px + flex 子项不收缩，390px 屏被撑破。 */
+.row, .pbar, .thrbar{
+  display:flex!important; flex-wrap:wrap!important;
+  width:100%!important; max-width:100%!important; min-width:0!important;
+  gap:8px!important;
+}
+.row > .field, .pbar > .field{
+  flex:1 1 100%!important; min-width:0!important; width:100%!important; max-width:100%!important;
+}
+.row input, .pbar input, .row select, .pbar select,
+input.w-url, input.w-key, input.w-name, input.w-num, select{
+  width:100%!important; max-width:100%!important; min-width:0!important; flex:1 1 auto!important;
+}
+.row > .btn, .pbar > .btn{ flex:0 0 auto!important; }
+.thrbar{ align-items:center!important; }
+.thrbar .thrtxt{ white-space:normal!important; flex:1 1 100%!important; line-height:1.4!important; }
+.thrbtns{ display:flex!important; flex-wrap:wrap!important; gap:5px!important; width:100%!important; }
+/* 长文本/域名/Nginx 配置一律换行或省略，不撑宽 */
+* { overflow-wrap:anywhere!important; word-break:break-word!important; }
+.mono, .ellipsis, .addr, .c-domain{ overflow:hidden!important; text-overflow:ellipsis!important; white-space:nowrap!important; }
 button:disabled{ opacity:.5; }
 .hidden-ios{ display:none!important; }
 </style>
