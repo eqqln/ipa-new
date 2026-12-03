@@ -109,10 +109,10 @@
   }
   .thrtip{
     display:none;margin-bottom:14px;padding:11px 14px;font-size:12.8px;
-    border:1px solid #f0d9a8;border-left:3px solid #e8a33d;border-radius:10px;
-    background:#fffbf0;color:#8a6116;
+    border:1px solid #d8d8dc;border-left:3px solid #1c1c1e;border-radius:10px;
+    background:#ffffff;color:#1c1c1e;
   }
-  .thrtip b{color:#a9741a}
+  .thrtip b{color:#000000}
 
   .checks{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px}
   .chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--dim2);cursor:pointer;user-select:none}
@@ -223,7 +223,7 @@
   .db-field{font-size:12px;margin:6px 0 10px}
   .db-crumb{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--dim2);margin-bottom:10px}
   .db-crumb a{color:var(--blue);cursor:pointer;text-decoration:none}
-  .toast.err{border-color:#f5c8cc;color:#c92b38;background:#fff6f7}
+  .toast.err{border-color:#d8d8dc;color:#1c1c1e;background:#ffffff}
   .hint{font-size:11.5px;color:var(--dim);margin-top:7px;line-height:1.6}
 
   /* ---------- 自绘确认框 (替代系统 MessageBox) ---------- */
@@ -428,120 +428,175 @@
 </style>
 
 <style id="iosMobileCss">
-/* ========== iOS 移动端适配（极跃 iOS 版） ========== */
-:root{ --ios-blue:#0a84ff; --ios-green:#30d158; --ios-bg:#f2f2f7; --ios-card:#ffffff; --ios-line:#e5e5ea; --ios-gray:#8e8e93; --ios-red:#ff3b30; --ios-orange:#ff9f0a; }
-*{ -webkit-tap-highlight-color:transparent; }
-html,body{ width:100%; overscroll-behavior-y:none; -webkit-text-size-adjust:100%; }
+/* ========== 极跃 iOS 版 · 严谨紧凑风格 ==========
+   设计目标：字号收敛、控件缩小、分组规整、层级清晰、克制配色 */
+:root{
+  --ios-blue:#0a63c9; --ios-blue-d:#0052ac; --ios-green:#248a3d;
+  --ios-bg:#eef1f5; --ios-card:#fff; --ios-line:#d6d9de; --ios-line2:#e8eaee;
+  --ios-txt:#14161a; --ios-dim:#5c636e; --ios-red:#c0392b;
+}
+*{ -webkit-tap-highlight-color:transparent; box-sizing:border-box; }
+html,body{
+  width:100%; max-width:100%; overflow-x:hidden!important;
+  overscroll-behavior-y:none; -webkit-text-size-adjust:100%;
+}
 body{
   background:var(--ios-bg)!important;
-  font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif!important;
-  padding-bottom:calc(78px + env(safe-area-inset-bottom))!important;
+  font:12.5px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif!important;
+  color:var(--ios-txt)!important;
+  padding-bottom:calc(60px + env(safe-area-inset-bottom))!important;
   margin:0!important;
 }
-.wrap{ max-width:100%!important; padding:0!important; }
+.wrap,.mgr-shell,.mgr-body,.mgr-main,.mgr-head,.mgr-pane,.mgr-form,
+.grid2,.grid3,.grid4,[class*="cols"]{
+  max-width:100%!important; width:100%!important;
+  box-sizing:border-box!important; overflow-x:hidden!important;
+}
+/* 顶部提示条：白底黑字、单行截断、不再抢镜 */
+#jsErrBar{
+  font-size:11.5px!important; line-height:1.4!important; max-height:38px!important;
+  overflow:hidden!important; padding:7px 12px!important;
+}
+.thrtip{
+  font-size:11.5px!important; padding:8px 10px!important; margin-bottom:10px!important;
+  border-color:var(--ios-line)!important; border-left:3px solid #8a9099!important;
+  background:#fff!important; color:#2a2e35!important; border-radius:8px!important;
+}
+.thrtip b{ color:#000!important; }
 
-/* 顶部：iOS 大标题导航 */
+/* 顶栏：紧凑单行，标题不被挤断 */
 header{
   position:sticky; top:0; z-index:50;
-  padding:calc(10px + env(safe-area-inset-top)) 16px 10px!important;
-  background:rgba(249,249,249,.86)!important;
-  -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px);
+  padding:calc(8px + env(safe-area-inset-top)) 12px 8px!important;
+  background:rgba(255,255,255,.94)!important;
+  -webkit-backdrop-filter:saturate(180%) blur(18px); backdrop-filter:saturate(180%) blur(18px);
   border-bottom:.5px solid var(--ios-line)!important; margin:0!important;
-  gap:10px!important;
+  gap:8px!important; flex-wrap:nowrap!important;
 }
-header .logo{ width:34px;height:34px;border-radius:9px;font-size:16px; }
-header .title{ font-size:20px!important; font-weight:700!important; letter-spacing:0!important; }
-header .title small{ font-size:11px!important; color:var(--ios-gray)!important; }
-header .btn, header .pill{ min-height:34px; }
+header .logo{ width:26px;height:26px;border-radius:7px;font-size:13px;flex:0 0 26px; }
+header .title{ font-size:14px!important; font-weight:650!important; letter-spacing:0!important; white-space:nowrap!important; }
+header .title small{ display:none!important; }
+header .btn.danger{ padding:5px 8px!important; font-size:11px!important; min-height:28px!important; }
+header .pill{ padding:4px 8px!important; font-size:11px!important; min-height:26px!important; white-space:nowrap!important; }
 
-/* 卡片：iOS 圆角分组 */
-.card, .mgr-pane, .panel, .box{
-  border-radius:14px!important; box-shadow:0 1px 3px rgba(0,0,0,.05)!important;
+/* 卡片分组：收紧留白与圆角 */
+.card, .panel, .box{
+  border-radius:10px!important; box-shadow:0 1px 2px rgba(20,22,26,.04)!important;
   border:.5px solid var(--ios-line)!important;
-  margin:10px 12px!important; padding:14px!important;
+  margin:8px 10px!important; padding:10px 11px!important;
 }
+.card h3{ font-size:13px!important; margin:0 0 9px!important; font-weight:650!important; }
 
-/* 管理控制台：侧栏收起为横向滚动 chips */
-.mgr-shell{ margin:10px 12px!important; }
-.mgr-head{ flex-wrap:wrap; gap:8px!important; padding:12px!important; }
+/* 分类导航：横向 chips，缩小 */
+.mgr-shell{ margin:8px 10px!important; }
+.mgr-head{ flex-wrap:wrap; gap:6px!important; padding:9px!important; }
 .mgr-body{ display:block!important; }
 .mgr-nav{
   display:flex!important; flex-direction:row!important; overflow-x:auto!important;
-  gap:6px!important; padding:8px 4px!important; white-space:nowrap;
-  -webkit-overflow-scrolling:touch; border-radius:14px 14px 0 0;
+  gap:5px!important; padding:6px 4px!important; white-space:nowrap;
+  -webkit-overflow-scrolling:touch; border-radius:9px 9px 0 0;
   background:var(--ios-card)!important; border-bottom:.5px solid var(--ios-line)!important;
   scrollbar-width:none;
 }
 .mgr-nav::-webkit-scrollbar{ display:none; }
 .mgr-nav .nt{ display:none!important; }
 .mgr-nav button{
-  flex:0 0 auto!important; min-height:38px; padding:8px 12px!important;
-  border-radius:19px!important; font-size:13px!important; border:none!important;
-  background:#f2f2f7!important; color:#1c1c1e!important;
+  flex:0 0 auto!important; min-height:30px; padding:5px 10px!important;
+  border-radius:15px!important; font-size:11.5px!important; border:1px solid var(--ios-line2)!important;
+  background:#f4f5f7!important; color:#333840!important;
 }
-.mgr-nav button.on{ background:var(--ios-blue)!important; color:#fff!important; }
-.mgr-nav button .mi{ margin-right:3px; }
+.mgr-nav button.on{ background:var(--ios-blue)!important; color:#fff!important; border-color:var(--ios-blue)!important; }
+.mgr-nav button .mi{ margin-right:3px; font-size:12px; }
 .mgr-main{ padding:0!important; }
-.mgr-pane{ display:none; }
+.mgr-pane{ display:none; margin:0!important; padding:9px 10px!important; }
 .mgr-pane.on{ display:block!important; }
 
-/* 表单：iOS 输入框 */
-input, select, textarea{
-  font-size:16px!important; /* 防 iOS 聚焦缩放 */
-  min-height:40px; border-radius:10px!important; border:.5px solid var(--ios-line)!important;
-  padding:8px 12px!important; background:#fff!important;
+/* 分类标题：标题+副标题一行，载入按钮另起一行，绝不竖排 */
+.mgr-pane h4{
+  display:flex!important; flex-wrap:wrap!important; align-items:baseline!important;
+  gap:4px 8px!important; margin:0 0 10px!important;
+  font-size:13.5px!important; font-weight:650!important; line-height:1.3!important;
+  padding-bottom:8px!important; border-bottom:.5px solid var(--ios-line2)!important;
 }
-button, .btn{
-  min-height:40px; border-radius:10px!important; font-size:14px!important;
-  cursor:pointer;
+.mgr-pane h4 > .sub{
+  font-size:10.5px!important; font-weight:400!important; color:var(--ios-dim)!important;
+  flex:1 1 100%!important; line-height:1.35!important;
 }
-.btn.primary{ background:var(--ios-blue)!important; color:#fff!important; }
-.btn.danger{ background:var(--ios-red)!important; color:#fff!important; }
+.mgr-pane h4 > .btn{ flex:0 0 auto!important; margin-left:auto!important; }
 
-/* 表格：iOS 分组列表化 */
+/* 表单：控件缩小、单列、输入框防聚焦缩放但视觉紧凑 */
+input, select, textarea{
+  font-size:12px!important;
+  min-height:30px; border-radius:7px!important; border:.5px solid var(--ios-line)!important;
+  padding:5px 8px!important; background:#fff!important; color:var(--ios-txt)!important;
+  max-width:100%!important;
+}
+textarea{ min-height:56px!important; }
+button, .btn{
+  min-height:30px; border-radius:7px!important; font-size:11.5px!important;
+  padding:5px 10px!important; cursor:pointer;
+}
+.btn.xs{ padding:4px 8px!important; font-size:10.5px!important; min-height:25px!important; }
+.btn.primary{ background:var(--ios-blue)!important; color:#fff!important; border-color:var(--ios-blue)!important; }
+.btn.primary:hover{ background:var(--ios-blue-d)!important; }
+.btn.danger{ background:#fff!important; color:var(--ios-red)!important; border-color:#e7b9b3!important; }
+.mgr-form{ grid-template-columns:1fr!important; gap:8px!important; }
+.grid2, .grid3, .grid4, [class*="cols"]{ grid-template-columns:1fr!important; gap:8px!important; }
+
+/* 键值行：收紧 */
+.pbar{ flex-wrap:wrap!important; gap:5px!important; margin-bottom:8px!important; }
+.pbar label{ font-size:11.5px!important; }
+.mgr-tbl td,.mgr-tbl th{ padding:6px 8px!important; font-size:11.5px!important; }
+
+/* 表格：iOS 分组列表化，紧凑 */
 table{ width:100%!important; border-collapse:separate!important; border-spacing:0!important; }
 thead{ display:none!important; }
 table, tbody, tr, td{ display:block!important; width:100%!important; }
 tr{
-  background:#fff!important; border-radius:12px!important; margin:8px 0!important;
-  padding:10px 12px!important; border:.5px solid var(--ios-line)!important;
+  background:#fff!important; border-radius:8px!important; margin:6px 0!important;
+  padding:7px 9px!important; border:.5px solid var(--ios-line2)!important;
 }
 td{
-  border:none!important; padding:5px 0!important; display:flex!important;
-  justify-content:space-between; align-items:center; gap:10px; text-align:right!important;
+  border:none!important; padding:3px 0!important; display:flex!important;
+  justify-content:space-between; align-items:center; gap:8px; text-align:right!important;
+  font-size:11.5px!important;
 }
 td::before{
-  content:attr(data-label); color:var(--ios-gray)!important; font-size:12px!important;
+  content:attr(data-label); color:var(--ios-dim)!important; font-size:10.5px!important;
   font-weight:500!important; text-align:left!important; flex:0 0 auto;
 }
-td:first-child{ font-weight:600!important; }
+td:first-child{ font-weight:600!important; font-size:12.5px!important; }
+.mgr-tbl td::before{ color:var(--ios-dim)!important; }
 
-/* 底部 TabBar（iOS 原生风格） */
+/* 底部 TabBar：紧凑 */
 #iosTabbar{
   position:fixed; left:0; right:0; bottom:0; z-index:100;
-  height:calc(58px + env(safe-area-inset-bottom));
+  height:calc(52px + env(safe-area-inset-bottom));
   padding-bottom:env(safe-area-inset-bottom);
-  background:rgba(249,249,249,.92)!important;
-  -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px);
+  background:rgba(255,255,255,.94)!important;
+  -webkit-backdrop-filter:saturate(180%) blur(18px); backdrop-filter:saturate(180%) blur(18px);
   border-top:.5px solid var(--ios-line);
   display:flex; align-items:stretch; justify-content:space-around;
 }
 #iosTabbar .tab{
   flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:2px; color:var(--ios-gray); font-size:10px; background:none; border:none;
-  min-height:auto!important; padding:4px 0!important; border-radius:0!important;
+  gap:1px; color:var(--ios-dim); font-size:9.5px; background:none; border:none;
+  min-height:auto!important; padding:3px 0!important; border-radius:0!important;
 }
-#iosTabbar .tab .ic{ font-size:22px; line-height:1; }
-#iosTabbar .tab.on{ color:var(--ios-blue)!important; }
+#iosTabbar .tab .ic{ font-size:18px; line-height:1; }
+#iosTabbar .tab.on{ color:var(--ios-blue)!important; font-weight:600!important; }
 
-/* 弹窗：iOS 动作面板风格 */
-.modal-card, .askwin, #askWin, .dlg{
-  border-radius:20px!important; max-width:92vw!important;
+/* 代码编辑器：站点配置/伪静态 */
+.sc-editor{
+  display:block; width:100%!important; max-width:100%!important;
+  min-height:150px; margin:8px 0;
+  font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;
+  background:#fbfcfd!important; color:#1c2430!important;
+  border:.5px solid var(--ios-line)!important; border-radius:7px!important;
+  padding:8px!important; white-space:pre; overflow:auto!important;
 }
-/* 进度/日志等宽度自适应 */
-.mgr-form{ grid-template-columns:1fr!important; }
-.grid2, .grid3, .grid4{ grid-template-columns:1fr!important; }
-[class*="cols"]{ grid-template-columns:1fr!important; }
+/* 弹窗：动作面板 */
+.modal-card, .askwin, #askWin, .dlg{ border-radius:14px!important; max-width:94vw!important; }
 button:disabled{ opacity:.5; }
 .hidden-ios{ display:none!important; }
 </style>
@@ -553,7 +608,7 @@ button:disabled{ opacity:.5; }
 <script src="js/bt-api.js"></script>
 </head>
 <body>
-<div id="jsErrBar" onclick="this.style.display='none'" style="display:none;position:fixed;top:0;left:0;right:0;z-index:999999;background:#c62828;color:#fff;padding:9px 14px;font:12px/1.6 Consolas,monospace;white-space:pre-wrap;box-shadow:0 2px 10px rgba(0,0,0,.3);cursor:pointer"></div>
+<div id="jsErrBar" onclick="this.style.display='none'" style="display:none;position:fixed;top:0;left:0;right:0;z-index:999999;background:#ffffff;color:#1c1c1e;border-bottom:1px solid #d8d8dc;padding:9px 14px;font:12px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;white-space:pre-wrap;box-shadow:0 2px 10px rgba(0,0,0,.08);cursor:pointer"></div>
 <div class="wrap">
 
   <header>
@@ -852,6 +907,7 @@ button:disabled{ opacity:.5; }
         <button data-pane="cron" onclick="mgrTab('cron')"><span class="mi">⏰</span>计划任务</button>
         <button data-pane="firewall" onclick="mgrTab('firewall')"><span class="mi">🛡</span>防火墙</button>
         <button data-pane="extra" onclick="mgrTab('extra')"><span class="mi">⚙</span>进阶设置</button>
+        <button data-pane="siteconf" onclick="mgrTab('siteconf')"><span class="mi">📝</span>站点配置</button>
         <button data-pane="advanced" onclick="mgrTab('advanced')"><span class="mi">⌘</span>高级调用</button>
       </div>
       <div class="mgr-main">
@@ -1262,6 +1318,50 @@ button:disabled{ opacity:.5; }
           <div class="mgr-out" id="exOut5"></div>
         </div>
 
+        <!-- 站点配置：nginx配置 / 伪静态 / 防盗链 / 流量限制 -->
+        <div class="mgr-pane" id="pane-siteconf">
+          <h4>站点配置 <span class="sub">直接编辑 nginx 配置 · 伪静态 · 防盗链 · 流量限制 · 目录保护</span><button class="btn xs oneLoadBtn" style="margin-left:auto" onclick="oneLoad('siteconf')" title="重新载入本栏目">🔄 一键载入</button></h4>
+
+          <h4 style="margin-top:14px">nginx 配置文件 <span class="sub" id="scConfPath">—</span></h4>
+          <div class="mgr-actions">
+            <button class="btn" onclick="scLoadConf()">📂 读取配置</button>
+            <button class="btn primary" onclick="scSaveConf()">💾 保存配置</button>
+            <button class="btn" onclick="scCheckConf()">✔ 检测语法</button>
+          </div>
+          <textarea id="scConf" class="sc-editor" placeholder="点【读取配置】载入 nginx 配置内容" spellcheck="false"></textarea>
+          <div class="mgr-out" id="scOut1"></div>
+
+          <h4 style="margin-top:14px">伪静态规则 <span class="sub" id="scRewritePath">—</span></h4>
+          <div class="mgr-actions">
+            <button class="btn" onclick="scLoadRewrite()">📂 读取伪静态</button>
+            <button class="btn primary" onclick="scSaveRewrite()">💾 保存伪静态</button>
+          </div>
+          <div class="mgr-actions" id="scTplBar" style="margin-top:6px"></div>
+          <textarea id="scRewrite" class="sc-editor" placeholder="如 WordPress / ThinkPHP 伪静态规则" spellcheck="false"></textarea>
+          <div class="mgr-out" id="scOut2"></div>
+
+          <h4 style="margin-top:14px">防盗链 <span class="sub">只允许指定域名引用本站资源</span></h4>
+          <div class="mgr-form">
+            <div class="field"><label>允许的域名（逗号分隔）</label><input type="text" id="scReferer" placeholder="如 *.a.com, localhost, 留空则关闭防盗链"></div>
+          </div>
+          <div class="mgr-actions">
+            <button class="btn" onclick="scGetReferer()">📋 读取防盗链</button>
+            <button class="btn primary" onclick="scSetReferer()">💾 保存防盗链</button>
+          </div>
+          <div class="mgr-out" id="scOut3"></div>
+
+          <h4 style="margin-top:14px">流量 / 并发限制 <span class="sub">单连接速率与并发数</span></h4>
+          <div class="mgr-form">
+            <div class="field"><label>单连接限速（如 500k，留空不限）</label><input type="text" id="scRate" placeholder="如 500k / 1m"></div>
+            <div class="field"><label>并发连接数（留空不限）</label><input type="text" id="scConn" placeholder="如 50"></div>
+          </div>
+          <div class="mgr-actions">
+            <button class="btn" onclick="scGetLimit()">📋 读取限制</button>
+            <button class="btn primary" onclick="scSetLimit()">💾 保存限制</button>
+          </div>
+          <div class="mgr-out" id="scOut4"></div>
+        </div>
+
         <!-- 站点日志 -->
         <div class="mgr-pane" id="pane-logs">
           <h4>站点日志 <span class="sub">面板返回的站点运行日志</span><button class="btn xs oneLoadBtn" style="margin-left:auto" onclick="oneLoad('logs')" title="重新载入本栏目">🔄 一键载入</button></h4>
@@ -1378,11 +1478,18 @@ http://5.6.7.8:9999|zyxwvutsrqponmlkjihgfedcba987654"></textarea>
 window.__JYERR = [];
 function jyErr(msg){
   try{
+    // 首次打开未连面板是预期状态, 不当错误提示
+    if(/请先到.*连接设置|载入.*失败.*请先到|未连接面板/.test(String(msg))){
+      if(console && console.info) console.info('[JY] 未连接面板(预期):', String(msg).slice(0,80));
+      return;
+    }
     window.__JYERR.push(msg);
     const bar = document.getElementById('jsErrBar');
     if(bar){
       bar.style.display='block';
-      bar.textContent = '⚠ ' + msg + '    （共 ' + window.__JYERR.length + ' 个错误，点此关闭）';
+      bar.style.background='#ffffff';
+      bar.style.color='#1c1c1e';
+      bar.textContent = msg + '    （共 ' + window.__JYERR.length + ' 条，点此关闭）';
     }
     if(console && console.error) console.error('[JY]', msg);
   }catch(e){}
@@ -1393,7 +1500,13 @@ window.onerror = function(m, src, line, col, err){
 };
 window.addEventListener('unhandledrejection', function(ev){
   const r = ev.reason;
-  jyErr('未处理的异步错误: ' + ((r && (r.stack || r.message)) || String(r)));
+  const txt = String((r && (r.stack || r.message)) || r || '');
+  // 首次打开还没连面板时, 载入器会 reject 提示去填面板地址 —— 这是预期状态, 不弹红条
+  if(/连接设置|填写面板地址|请先到|未连接面板|面板地址|载入.*失败.*连接/.test(txt)){
+    if(console && console.info) console.info('[JY] 未连接面板(预期):', txt.slice(0,80));
+    return;
+  }
+  jyErr('未处理的异步错误: ' + txt);
 });
 const K = "ioslocal";
 let SITES = [];
@@ -2374,6 +2487,7 @@ const PANE_META = {
   cron:      {label:'计划任务',   site:false, level:'global'},
   firewall:  {label:'防火墙',     site:false, level:'global'},
   extra:     {label:'进阶设置',   site:true,  level:'site'},
+  siteconf:  {label:'站点配置',   site:true,  level:'site'},
   advanced:  {label:'高级调用',   site:false, level:'global'},
 };
 function jsafeErr(e){ return (e && e.message) ? e.message : String(e); }
@@ -2391,6 +2505,7 @@ const PANE_LOADERS = {
   cron:      ()=>loadCron(),
   firewall:  ()=>loadFirewall(),
   extra:     ()=>loadExtra(),
+  siteconf:  ()=>scLoadAll(),
   logs:      ()=>loadSiteLogs(),
   sslapply:  async ()=>{ rmLoad(); await saLoadSiteOptions(true); return sslLoadJobs(); },
   advanced:  ()=>{ loadCapabilities(); setTimeout(()=>{ try{ runDiagnose(); }catch(e){} }, 300); },
@@ -2409,8 +2524,14 @@ async function oneLoad(name){
     await fn();
     toast('✅ 已载入「'+meta.label+'」', 'ok');
   }catch(e){
-    jyErr('载入「'+meta.label+'」失败: '+jsafeErr(e));
-    toast('💥 载入「'+meta.label+'」失败: '+jsafeErr(e), 'err');
+    const em = jsafeErr(e);
+    // 未连接面板是首次打开的预期状态, 用中性提示, 不弹红色错误
+    if(/请先到.*连接设置|填写面板地址|未连接面板|面板地址/.test(em)){
+      toast('请先连接面板后载入「'+meta.label+'」', '');
+    }else{
+      jyErr('载入「'+meta.label+'」失败: '+em);
+      toast('载入「'+meta.label+'」失败: '+em, 'err');
+    }
   }
 }
 function mgrTab(name){
@@ -3717,6 +3838,126 @@ async function exDisk(){
   const j=await mgrQuick('disk_info',{},true,true);
   out('exOut5', j.ok ? JSON.stringify(j.data&&(j.data.data||j.data)||{},null,2) : ('💥 '+(j.msg||'')), !j.ok);
 }
+
+/* ---------- 站点配置：nginx配置 / 伪静态 / 防盗链 / 流量限制 ----------
+   复用已有 read_file / save_file 通用 op, 直接读写面板上的配置文件路径 */
+function scConfPath(){ return '/www/server/panel/vhost/nginx/'+(MGR_SITE||'')+'.conf'; }
+function scRewritePath(){ return '/www/server/panel/vhost/rewrite/'+(MGR_SITE||'')+'.conf'; }
+function scBody(j){
+  if(!j || !j.ok) return '';
+  let d = j.data;
+  if(d && typeof d==='object') d = (d.data!==undefined) ? d.data : JSON.stringify(d);
+  return d==null ? '' : String(d);
+}
+async function scLoadAll(){
+  if(!MGR_SITE){ toast('先选中一个站点','err'); return; }
+  $('scConfPath').textContent = scConfPath();
+  $('scRewritePath').textContent = scRewritePath();
+  await scLoadConf();
+  await scLoadRewrite();
+  scRenderTpls();
+}
+async function scLoadConf(){
+  if(!MGR_SITE){ toast('先选中一个站点','err'); return; }
+  const j=await mgrQuick('read_file',{filename:scConfPath()},true,true);
+  const body=scBody(j);
+  $('scConf').value=body;
+  out('scOut1', j.ok?('✅ 已读取配置（'+body.length+' 字符）'):('💥 '+(j.msg||'读取失败')), !j.ok);
+}
+async function scSaveConf(){
+  if(!MGR_SITE){ toast('先选中一个站点','err'); return; }
+  const txt=$('scConf').value;
+  if(!txt.trim()){ toast('配置内容为空，拒绝保存','err'); return; }
+  if(!await uiConfirm('将把内容写入 '+scConfPath()+'，覆盖现有 nginx 配置。\n建议先【读取配置】备份。确认保存？',
+      {kind:'warn',title:'保存 nginx 配置',yes:'保存'})) return;
+  const j=await mgrQuick('save_file',{filename:scConfPath(),content:txt},true);
+  out('scOut1',(j.ok?'✅ 配置已保存':'💥 '+(j.msg||'保存失败')),!j.ok);
+  toast(j.ok?'配置已保存':'保存失败',j.ok?'ok':'err');
+}
+async function scCheckConf(){
+  // 宝塔没有独立语法检测 API, 用重载 nginx 前的配置读取+面板自带检测接口
+  const j=await mgrQuick('mgr_call',{module:'site',action:'CheckNginxConfig'},true,true).catch(()=>({ok:false,msg:'面板未提供语法检测接口'}));
+  out('scOut1', j.ok?('✅ 语法检测通过: '+JSON.stringify(j.data||'')):('ℹ '+(j.msg||'无专用检测接口，请在面板重载 nginx 时观察')), !j.ok);
+}
+async function scLoadRewrite(){
+  if(!MGR_SITE){ toast('先选中一个站点','err'); return; }
+  const j=await mgrQuick('read_file',{filename:scRewritePath()},true,true);
+  $('scRewrite').value=scBody(j);
+}
+async function scSaveRewrite(){
+  if(!MGR_SITE){ toast('先选中一个站点','err'); return; }
+  const j=await mgrQuick('save_file',{filename:scRewritePath(),content:$('scRewrite').value},true);
+  out('scOut2',(j.ok?'✅ 伪静态已保存':'💥 '+(j.msg||'保存失败')),!j.ok);
+  toast(j.ok?'伪静态已保存':'保存失败',j.ok?'ok':'err');
+}
+function scRenderTpls(){
+  const tpls={
+    'WordPress':'# WordPress\nlocation / {\n  try_files $uri $uri/ /index.php?$args;\n}',
+    'ThinkPHP':'<IfModule mod_rewrite.c>\n  RewriteOn\n  RewriteRule (.*) index.php?s=$1\n</IfModule>',
+    'Laravel':'location / {\n  try_files $uri $uri/ /index.php?$query_string;\n}',
+    '清空':''
+  };
+  const bar=$('scTplBar'); if(!bar) return;
+  bar.innerHTML='<span style="color:var(--ios-dim);font-size:11px;align-self:center">模板：</span>'+
+    Object.keys(tpls).map(k=>'<button class="btn xs" onclick="scApplyTpl(\''+k+'\')">'+k+'</button>').join('');
+}
+function scApplyTpl(name){
+  const tpls={
+    'WordPress':'# WordPress\nlocation / {\n  try_files $uri $uri/ /index.php?$args;\n}',
+    'ThinkPHP':'<IfModule mod_rewrite.c>\n  RewriteOn\n  RewriteRule (.*) index.php?s=$1\n</IfModule>',
+    'Laravel':'location / {\n  try_files $uri $uri/ /index.php?$query_string;\n}',
+    '清空':''
+  };
+  $('scRewrite').value=tpls[name]||'';
+  toast('已填入「'+name+'」模板，记得点保存','ok');
+}
+async function scGetReferer(){
+  const j=await mgrQuick('read_file',{filename:scConfPath()},true,true);
+  const body=scBody(j);
+  const m=body.match(/valid_referers\s+([^;]+);/i);
+  $('scReferer').value=m?m[1].trim().replace(/none\s*|blocked\s*/gi,'').trim():'';
+  out('scOut3',m?'✅ 已读取防盗链配置':'ℹ 当前未配置防盗链',!j.ok);
+}
+async function scSetReferer(){
+  if(!MGR_SITE){ toast('先选中一个站点','err'); return; }
+  const val=$('scReferer').value.trim();
+  const j=await mgrQuick('read_file',{filename:scConfPath()},true,true);
+  let body=scBody(j);
+  if(!j.ok){ out('scOut3','💥 读取配置失败: '+j.msg,true); return; }
+  // 先移除旧的 valid_referers 块
+  body=body.replace(/\s*valid_referers[^;]*;\s*if\s*\(\$invalid_referer\)\s*\{[^}]*\}\s*/gi,'\n');
+  if(val){
+    const hosts=val.split(/[,，]/).map(s=>s.trim()).filter(Boolean).join(' ');
+    const block='\n    valid_referers none blocked '+hosts+';\n    if ($invalid_referer) { return 403; }\n';
+    // 插入到 server { 之后
+    body=body.replace(/(server\s*\{)/i,'$1\n'+block);
+  }
+  const s=await mgrQuick('save_file',{filename:scConfPath(),content:body},true);
+  out('scOut3',(s.ok?(val?'✅ 防盗链已保存':'✅ 防盗链已关闭'):'💥 '+(s.msg||'')),!s.ok);
+}
+async function scGetLimit(){
+  const j=await mgrQuick('read_file',{filename:scConfPath()},true,true);
+  const body=scBody(j);
+  const rate=body.match(/limit_rate\s+([^;]+);/i);
+  const conn=body.match(/limit_conn\s+[\w]+\s+(\d+);/i);
+  $('scRate').value=rate?rate[1].trim():'';
+  $('scConn').value=conn?conn[1].trim():'';
+  out('scOut4', j.ok?'✅ 已读取限制配置':'💥 '+j.msg,!j.ok);
+}
+async function scSetLimit(){
+  if(!MGR_SITE){ toast('先选中一个站点','err'); return; }
+  const rate=$('scRate').value.trim(), conn=$('scConn').value.trim();
+  const j=await mgrQuick('read_file',{filename:scConfPath()},true,true);
+  let body=scBody(j);
+  if(!j.ok){ out('scOut4','💥 读取配置失败: '+j.msg,true); return; }
+  body=body.replace(/\s*limit_rate\s+[^;]+;/gi,'').replace(/\s*limit_conn\s+[\w]+\s+\d+;/gi,'');
+  let add='';
+  if(rate) add+='\n    limit_rate '+rate+';';
+  if(conn) add+='\n    limit_conn perip '+conn+';';
+  if(add) body=body.replace(/(server\s*\{)/i,'$1\n    limit_conn_zone $binary_remote_addr zone=perip:10m;'+add);
+  const s=await mgrQuick('save_file',{filename:scConfPath(),content:body},true);
+  out('scOut4',(s.ok?'✅ 流量/并发限制已保存':'💥 '+(s.msg||'')),!s.ok);
+}
 async function dropFw(id){
   if(!await uiConfirm('删除防火墙规则 '+id+' ？', {kind:'danger', title:'删除防火墙规则'})) return;
   const j=await mgrQuick('delete_firewall',{id},true);
@@ -4420,8 +4661,9 @@ async function init(){
     if(!bar) return;
     if(!u || !k){
       bar.style.display = 'block';
-      bar.style.background = '#c77700';
-      bar.textContent = '⚠ 还没有连接宝塔面板：请在下面填写「面板地址」（形如 http://服务器IP:端口）和「API 密钥」，再点【🔌 测试连接】。填好之前，管理区的按钮都不可用。';
+      bar.style.background = '#ffffff';
+      bar.style.color = '#1c1c1e';
+      bar.textContent = '请先连接面板：填写面板地址与 API 密钥，再点【测试连接】。';
     }
   })();
   // 手动改阈值 / 勾选项 → 立即按新规则重算, 不用重新扫描

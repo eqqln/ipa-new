@@ -5,3 +5,9 @@ ios/DerivedData/
 _verify*
 .pyc
 __pycache__/
+# CDP/预览临时浏览器 profile 与调试脚本
+_prev_prof*/
+_sc_prof*/
+_*_prof/
+_*.py
+

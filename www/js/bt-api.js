@@ -220,7 +220,9 @@
     if (!name) return Promise.resolve({ ok: false, msg: '缺少 site_name', data: null });
     var issuer = global.JY_AcmeIssuer ? new global.JY_AcmeIssuer(mgr) : null;
     if (!issuer) return Promise.resolve({ ok: false, msg: 'ACME 引擎未加载', data: null });
-    return issuer.apply([name], String(body.challenge || 'http-01'), name, true, String(body.email || ''));
+    return issuer.apply([name], String(body.challenge || 'http-01'), name, true, String(body.email || ''), {
+      offline: !!body.offline, skip_precheck: !!body.skip_precheck
+    });
   }
 
   /* ---------- 主路由 ---------- */
@@ -240,8 +242,14 @@
     if (p === '/api/ssl/providers') return P({ ok: true, providers: ['letsencrypt', 'zerossl'], current: Core.loadConfig().acme.provider, staging: Core.loadConfig().acme.staging });
     if (p === '/api/ssl/jobs') return P({ ok: true, msg: '', jobs: STATE.manager && STATE.manager._sslJobs ? STATE.manager._sslJobs.slice() : (global.__JY_SSL_JOBS__ || []) });
     if (p === '/api/ssl/job') {
+      // 前端把任务 id 拼在 query string（/api/ssl/job?id=xxx），也能兼容 body
+      var qm = /[?&]id=([^&]+)/.exec(path);
+      var jid = B.id;
+      if ((jid == null || jid === '') && qm) {
+        try { jid = decodeURIComponent(qm[1]); } catch (e) { jid = qm[1]; }
+      }
       var jobs = global.__JY_SSL_JOBS__ || [];
-      var hit = jobs.filter(function (j) { return String(j.id) === String(B.id); })[0];
+      var hit = jobs.filter(function (j) { return String(j.id) === String(jid); })[0];
       return P(hit ? { ok: true, msg: '', job: hit } : { ok: false, msg: '任务不存在', job: null });
     }
 
@@ -421,7 +429,7 @@
         return Promise.resolve({ ok: true, msg: STATE.lastResult, count: okCount });
       }
       var nm = names[i++];
-      var p = issuer ? issuer.apply([nm], 'http-01', nm, !!cfg.deploy, cfg.email || '') : Promise.resolve({ ok: false, msg: 'ACME 引擎未加载' });
+      var p = issuer ? issuer.apply([nm], 'http-01', nm, !!cfg.deploy, cfg.email || '', { offline: !!B.offline }) : Promise.resolve({ ok: false, msg: 'ACME 引擎未加载' });
       return p.then(function (r) {
         r.ok ? okCount++ : failCount++;
         task.done.push({ name: nm, ok: r.ok, msg: r.msg });

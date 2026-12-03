@@ -111,6 +111,30 @@ async function main() {
   r = await route('/api/ssl/providers', {});
   check('ssl providers', r.ok === true && r.providers.length >= 2, JSON.stringify(r).slice(0, 150));
 
+  console.log('=== 15. SSL 一键申请 / 一键续期（离线模式验证链路） ===');
+  r = await route('/api/ssl/apply', {
+    domains: 'apply-mock.example.com', challenge: 'http-01',
+    site_name: 'apply-mock.example.com', auto_deploy: false, offline: true
+  });
+  check('ssl/apply 提交成功', r.ok === true && !!(r.data && r.data.job_id),
+        JSON.stringify(r).slice(0, 200));
+  const applyJid = r.data && r.data.job_id;
+  console.log('  [DEBUG] apply返回 job_id=',applyJid,'完整=',JSON.stringify(r).slice(0,300));
+  if (applyJid) {
+    const jobsNow = await route('/api/ssl/jobs', {});
+    console.log('  [DEBUG] jobs列表=', JSON.stringify(jobsNow).slice(0,300));
+    r = await route('/api/ssl/job?id=' + encodeURIComponent(applyJid), {});
+    check('ssl/job 能查到申请任务', r.ok === true && !!r.job, JSON.stringify(r).slice(0, 150));
+  }
+  r = await route('/api/mgr/quick', {
+    op: 'ssl_renew_site', id: '1', site_name: 'renew-mock.example.com', offline: true
+  });
+  check('一键续期本站路由接通', r && typeof r.ok === 'boolean',
+        JSON.stringify(r).slice(0, 200));
+  r = await route('/api/renew', { names: ['renew-all-mock.example.com'], offline: true });
+  check('续期全部可续期路由接通', r && typeof r.ok === 'boolean',
+        JSON.stringify(r).slice(0, 200));
+
   console.log('\n========== 结果: ' + pass + ' 通过 / ' + fail + ' 失败 ==========');
   process.exit(fail ? 1 : 0);
 }
