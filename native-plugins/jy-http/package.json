@@ -1,0 +1,13 @@
+{
+  "name": "@jy/http-plugin",
+  "version": "1.0.0",
+  "description": "极跃自研原生 HTTP 插件：绕过 WKWebView CORS，直连任意宝塔面板",
+  "main": "dist/index.js",
+  "module": "dist/esm/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist", "ios"],
+  "capacitor": {
+    "ios": true
+  },
+  "keywords": ["capacitor", "plugin", "http", "native"]
+}

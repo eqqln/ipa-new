@@ -1,0 +1,7 @@
+node_modules/
+build/
+ios/DerivedData/
+*.xcarchive
+_verify*
+.pyc
+__pycache__/

@@ -1,0 +1,103 @@
+# GitHub Actions 云编译：极跃服务器管家 iOS 未签名 IPA
+# 复用已验证的 macos-latest + CODE_SIGNING_ALLOWED=NO + 手工打包 Payload 流程
+# 无需任何证书 Secret；产出 IPA 用爱思助手/全能签重签后安装
+name: 编译极跃服务器管家 IPA
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    name: iOS 未签名 IPA
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 安装依赖
+        working-directory: ios-app
+        run: npm install --no-audit --no-fund
+
+      - name: 校验自研 HTTP 插件就位
+        working-directory: ios-app
+        run: |
+          ls -la node_modules/@jy/http-plugin/Package.swift
+          ls -la node_modules/@jy/http-plugin/Sources/JyHttpPlugin/JyHttpPlugin.swift
+
+      - name: 同步 web 资源与 Capacitor 插件到 iOS 工程
+        working-directory: ios-app
+        run: npx cap sync ios
+
+      - name: 校验 scheme 与 SPM 依赖
+        working-directory: ios-app
+        run: |
+          xcodebuild -list -project ios/App/App.xcodeproj | sed -n '1,40p'
+          xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App -configuration Release
+
+      - name: 归档未签名 App
+        working-directory: ios-app
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath ios/DerivedData \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            PRODUCT_BUNDLE_IDENTIFIER="com.jiyue.sslpanel" \
+            CURRENT_PROJECT_VERSION=1 \
+            MARKETING_VERSION=2.9.8 \
+            clean archive
+
+      - name: 打包未签名 IPA
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          if [ ! -d "$APP_PATH" ]; then
+            APP_PATH=$(find "$RUNNER_TEMP/App.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' | head -n 1)
+          fi
+          if [ -z "$APP_PATH" ] || [ ! -d "$APP_PATH" ]; then
+            echo "归档中未找到 App.app"
+            exit 1
+          fi
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          rm -rf "$RUNNER_TEMP/ipa-stage"
+          mkdir -p "$RUNNER_TEMP/ipa-stage/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/ipa-stage/Payload/App.app"
+          rm -rf "$RUNNER_TEMP/ipa-stage/Payload/App.app/_CodeSignature"
+          cd "$RUNNER_TEMP/ipa-stage"
+          zip -qry "$GITHUB_WORKSPACE/artifacts/jiyue-sslpanel-unsigned.ipa" Payload
+          shasum -a 256 "$GITHUB_WORKSPACE/artifacts/jiyue-sslpanel-unsigned.ipa"
+          ls -lh "$GITHUB_WORKSPACE/artifacts"
+
+      - name: 上传 IPA 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: jiyue-sslpanel-ios-unsigned-ipa
+          path: artifacts/*.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: 生成下载说明
+        run: |
+          echo "## ✅ 极跃服务器管家 IPA 编译完成" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "在页面下方 **Artifacts** 下载 \`jiyue-sslpanel-ios-unsigned-ipa\`，解压得到 \`jiyue-sslpanel-unsigned.ipa\`。" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "该 IPA **未签名**，用爱思助手/全能签导入并选择你的证书重签后安装到 iPhone。" >> $GITHUB_STEP_SUMMARY

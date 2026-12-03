@@ -1,0 +1,20 @@
+{
+  "appId": "com.jiyue.sslpanel",
+  "appName": "极跃服务器管家",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "http"
+  },
+  "ios": {
+    "contentInset": "always",
+    "scrollEnabled": true,
+    "allowsBackForwardNavigationGestures": false,
+    "overrideUserInterfaceStyle": "light"
+  },
+  "plugins": {
+    "Browser": {
+      "windowName": "_system"
+    }
+  }
+}
